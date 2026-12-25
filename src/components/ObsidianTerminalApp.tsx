@@ -48,7 +48,6 @@ export interface InitialChartSummary {
   changePct: number;
   latestRsi: number | null;
   prevRsi: number | null;
-  vwap: number | null;
   bbLower: number | null;
   bbMiddle: number | null;
   bbUpper: number | null;
@@ -900,15 +899,13 @@ export function ObsidianTerminalApp({
                   </div>
                   <div className="rounded border border-[#19202e] bg-[#070a10] p-3">
                     <div className="text-[10px] uppercase text-[#7c8799]">
-                      Session VWAP
+                      20D Avg Volume
                     </div>
                     <div className="mt-1 text-lg font-bold text-white tabular-nums">
-                      {initialChartSummary.vwap !== null
-                        ? `$${initialChartSummary.vwap.toFixed(2)}`
-                        : '—'}
+                      {initialChartSummary.avgVolume.toLocaleString()}
                     </div>
                     <div className="text-[11px] text-[#7c8799]">
-                      20D Avg Vol: {initialChartSummary.avgVolume.toLocaleString()}
+                      Liquid US Equity
                     </div>
                   </div>
                   <div className="rounded border border-[#19202e] bg-[#070a10] p-3">

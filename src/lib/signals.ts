@@ -345,7 +345,6 @@ export function renderChartSummaryMarkdown(
   research?: ResearchResponse | null
 ): string {
   const lastBar = chart.bars[chart.bars.length - 1];
-  const lastVwap = chart.vwap[chart.vwap.length - 1]?.value;
   const lastBbLo = chart.bbLower[chart.bbLower.length - 1]?.value;
   const lastBbMid = chart.bbMiddle[chart.bbMiddle.length - 1]?.value;
   const lastBbUp = chart.bbUpper[chart.bbUpper.length - 1]?.value;
@@ -357,7 +356,7 @@ export function renderChartSummaryMarkdown(
   const lines: string[] = [
     `# ${chart.symbol} (${chart.name}) — Live 30-Day 2-Hour Wilder RSI(14) Snapshot`,
     '',
-    `> **Indicator:** 14-period Wilder smoothed RSI(14) on 30-day 2-hour candlesticks (${chart.sessionMode === 'ext' ? 'Extended Hours 4:00–20:00 ET' : 'Regular Trading Hours 9:30–16:00 ET'}), tracking touches and crosses of the 30 oversold line.`,
+    `> **Indicator:** 14-period Wilder smoothed RSI(14) on 30-day 2-hour candlesticks (${chart.sessionMode === 'ext' ? 'Extended Hours 4:00–20:00 ET' : 'Regular Trading Hours 9:30–16:00 ET'}), tracking stocks at or below RSI 40.`,
     '',
     `- **Market Status:** ${chart.marketStatus.label}`,
     `- **Latest Price:** $${chart.latestPrice.toFixed(2)} (${chart.changePct >= 0 ? '+' : ''}${chart.changePct.toFixed(2)}% vs prior close $${chart.prevClose.toFixed(2)})`,
@@ -371,9 +370,6 @@ export function renderChartSummaryMarkdown(
   }
   if (low30d !== null && high30d !== null) {
     lines.push(`- **30-Day 2H Range:** $${low30d.toFixed(2)} – $${high30d.toFixed(2)}`);
-  }
-  if (lastVwap !== undefined) {
-    lines.push(`- **Session VWAP:** $${lastVwap.toFixed(2)}`);
   }
   if (lastBbLo !== undefined && lastBbMid !== undefined && lastBbUp !== undefined) {
     lines.push(

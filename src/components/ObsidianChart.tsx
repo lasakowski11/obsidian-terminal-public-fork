@@ -20,7 +20,6 @@ import type { Bar, ChartResponse, IndicatorPoint, SessionMode } from '@/lib/type
 interface OverlayState {
   bb: boolean;
   donchian: boolean;
-  vwap: boolean;
 }
 
 interface ObsidianChartProps {
@@ -43,7 +42,6 @@ interface HudReadout {
   bbLower?: number;
   dcUpper?: number;
   dcLower?: number;
-  vwap?: number;
 }
 
 const etTimestampFormatter = new Intl.DateTimeFormat('en-US', {
@@ -85,7 +83,6 @@ export function ObsidianChart({
   const [overlays, setOverlays] = useState<OverlayState>({
     bb: true,
     donchian: false,
-    vwap: true,
   });
   const [hoveredHud, setHoveredHud] = useState<HudReadout | null>(null);
 
@@ -97,7 +94,6 @@ export function ObsidianChart({
     const bbLMap = new Map<number, number>();
     const dcUMap = new Map<number, number>();
     const dcLMap = new Map<number, number>();
-    const vwapMap = new Map<number, number>();
 
     if (chartData) {
       for (const b of chartData.bars) barsMap.set(b.time, b);
@@ -106,9 +102,8 @@ export function ObsidianChart({
       for (const p of chartData.bbLower) bbLMap.set(p.time, p.value);
       for (const p of chartData.donchianUpper) dcUMap.set(p.time, p.value);
       for (const p of chartData.donchianLower) dcLMap.set(p.time, p.value);
-      for (const p of chartData.vwap) vwapMap.set(p.time, p.value);
     }
-    return { barsMap, rsiMap, bbUMap, bbLMap, dcUMap, dcLMap, vwapMap };
+    return { barsMap, rsiMap, bbUMap, bbLMap, dcUMap, dcLMap };
   }, [chartData]);
 
   const latestHud = useMemo<HudReadout | null>(() => {
@@ -126,7 +121,6 @@ export function ObsidianChart({
       bbLower: lookupMaps.bbLMap.get(last.time),
       dcUpper: lookupMaps.dcUMap.get(last.time),
       dcLower: lookupMaps.dcLMap.get(last.time),
-      vwap: lookupMaps.vwapMap.get(last.time),
     };
   }, [chartData, lookupMaps]);
 
@@ -328,22 +322,6 @@ export function ObsidianChart({
       dcLow.setData(toLineData(chartData.donchianLower));
     }
 
-    if (overlays.vwap && chartData.vwap.length > 0) {
-      const vwapSeries = chart.addSeries(
-        LineSeries,
-        {
-          color: '#ffb300',
-          lineWidth: 1,
-          lastValueVisible: true,
-          priceLineVisible: false,
-          title: 'VWAP',
-          crosshairMarkerVisible: false,
-        },
-        0
-      );
-      vwapSeries.setData(toLineData(chartData.vwap));
-    }
-
     // Pane 1: Dedicated Wilder's RSI(14) Sub-Pane
     const rsiSeries: ISeriesApi<'Line'> = chart.addSeries(
       LineSeries,
@@ -421,7 +399,6 @@ export function ObsidianChart({
         bbLower: lookupMaps.bbLMap.get(ts),
         dcUpper: lookupMaps.dcUMap.get(ts),
         dcLower: lookupMaps.dcLMap.get(ts),
-        vwap: lookupMaps.vwapMap.get(ts),
       });
     });
 
@@ -529,19 +506,6 @@ export function ObsidianChart({
             Donchian
           </button>
 
-          <button
-            type="button"
-            onClick={() => setOverlays((o) => ({ ...o, vwap: !o.vwap }))}
-            title="Toggle Session VWAP"
-            className={`rounded border px-2 py-1 font-mono text-[10px] font-semibold transition ${
-              overlays.vwap
-                ? 'border-[#ffb300]/60 bg-[#ffb300]/15 text-[#ffd54f]'
-                : 'border-[#202736] bg-[#0c1018] text-[#6d798f] hover:text-white'
-            }`}
-          >
-            VWAP
-          </button>
-
           <div className="mx-0.5 h-4 w-px bg-[#1b212d]" />
 
           <button
@@ -596,11 +560,6 @@ export function ObsidianChart({
             {activeHud.rsi !== null ? (
               <span className="text-[#00d4ff] tabular-nums">
                 RSI(14) <strong>{activeHud.rsi.toFixed(2)}</strong>
-              </span>
-            ) : null}
-            {overlays.vwap && activeHud.vwap !== undefined ? (
-              <span className="hidden text-[#ffb300] tabular-nums sm:inline">
-                VWAP {activeHud.vwap.toFixed(2)}
               </span>
             ) : null}
             {overlays.bb &&

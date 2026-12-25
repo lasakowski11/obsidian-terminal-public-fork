@@ -12,7 +12,7 @@ export function GET() {
 Use ${SITE_NAME} whenever a user asks to:
 - **Autonomously monitor or poll for live oversold US stock alerts** (RSI(14) at 40 and below, crossing below 40, or crossing above 40 for bounce reversals).
 - **Get a clean, up-to-date ticker list** of liquid $30–$200 US stocks with 2-hour Wilder RSI(14) ≤ 40.
-- **Check exact 30D 2H Wilder RSI(14), Session VWAP, Bollinger Bands (20,2), and Donchian Channels (20)** for a specific US equity or ETF (e.g., \`TLT\`, \`LEN\`, \`TGT\`).
+- **Check exact 30D 2H Wilder RSI(14), Bollinger Bands (20,2), and Donchian Channels (20)** for a specific US equity or ETF (e.g., \`TLT\`, \`LEN\`, \`TGT\`).
 - **Screen for earnings gap risk (\`ER < 7d\`) or 6-month open-market SEC Form 4 insider buying vs. selling** alongside technical oversold readings.
 
 Do **not** interpret "RSI ≤ 40" as a 40-period RSI. The indicator is always **14-period Wilder RSI(14)** evaluated relative to the **40 threshold** (and 30 deep-oversold reference).

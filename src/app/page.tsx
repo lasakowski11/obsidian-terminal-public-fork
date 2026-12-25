@@ -98,7 +98,6 @@ function buildChartSummary(chart: ChartResponse | null): InitialChartSummary | n
     changePct: chart.changePct,
     latestRsi: chart.latestRsi,
     prevRsi: chart.prevRsi,
-    vwap: chart.vwap[chart.vwap.length - 1]?.value ?? null,
     bbLower: chart.bbLower[chart.bbLower.length - 1]?.value ?? null,
     bbMiddle: chart.bbMiddle[chart.bbMiddle.length - 1]?.value ?? null,
     bbUpper: chart.bbUpper[chart.bbUpper.length - 1]?.value ?? null,
@@ -143,12 +142,11 @@ export async function generateMetadata({
     const chgSign = initialChart.changePct >= 0 ? '+' : '';
     const rsiStr =
       initialChart.latestRsi !== null ? initialChart.latestRsi.toFixed(2) : '—';
-    const vwapVal = initialChart.vwap[initialChart.vwap.length - 1]?.value;
     const bbUp = initialChart.bbUpper[initialChart.bbUpper.length - 1]?.value;
     const bbLo = initialChart.bbLower[initialChart.bbLower.length - 1]?.value;
 
     const title = `${initialChart.symbol} $${initialChart.latestPrice.toFixed(2)} (${chgSign}${initialChart.changePct.toFixed(2)}%) · 2H Wilder RSI(14) ${rsiStr} | ${SITE_NAME}`;
-    const description = `${initialChart.name} (${initialChart.symbol}) on a 30-day 2-hour chart (${initialChart.sessionMode === 'ext' ? 'Extended Hours' : 'Regular Hours'}): Price $${initialChart.latestPrice.toFixed(2)}, 14-period Wilder RSI(14) = ${rsiStr}${vwapVal ? `, VWAP $${vwapVal.toFixed(2)}` : ''}${bbLo && bbUp ? `, Bollinger(20,2) $${bbLo.toFixed(2)}–$${bbUp.toFixed(2)}` : ''}. Closest US equities to RSI 30: ${topTargets}.`;
+    const description = `${initialChart.name} (${initialChart.symbol}) on a 30-day 2-hour chart (${initialChart.sessionMode === 'ext' ? 'Extended Hours' : 'Regular Hours'}): Price $${initialChart.latestPrice.toFixed(2)}, 14-period Wilder RSI(14) = ${rsiStr}${bbLo && bbUp ? `, Bollinger(20,2) $${bbLo.toFixed(2)}–$${bbUp.toFixed(2)}` : ''}. Matching US equities at RSI ≤ 40: ${topTargets}.`;
 
     return {
       title,
