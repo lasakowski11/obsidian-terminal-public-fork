@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 
-export const SITE_URL = 'https://obsidian-terminal-swart.vercel.app';
+export const SITE_URL = 'https://obsidian-terminal-theta.vercel.app';
+export const UPSTREAM_DATA_URL = 'https://obsidian-terminal-swart.vercel.app';
 export const SITE_NAME = 'Obsidian Terminal';
-export const REPO_URL = 'https://github.com/rosakowski/obsidian-terminal';
+export const REPO_URL = 'https://github.com/lasakowski11/obsidian-terminal';
 
 export const PUBLIC_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',

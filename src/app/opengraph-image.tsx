@@ -47,7 +47,7 @@ export default function OpenGraphImage() {
             30-Day 2-Hour Wilder RSI(14) Oversold Stock Scanner
           </div>
           <div style={{ fontSize: '28px', color: '#9aa7bd', lineHeight: 1.4 }}>
-            520 Liquid US Equities · $30–$200 RSI-30 Alerts · Earnings Guardrails · SEC Form 4 Insiders · Public MCP &amp; API
+            520 Liquid US Equities · $30–$200 RSI ≤ 40 Alerts · Earnings Guardrails · SEC Form 4 Insiders · Public MCP &amp; API
           </div>
         </div>
 
@@ -61,7 +61,7 @@ export default function OpenGraphImage() {
             paddingTop: '24px',
           }}
         >
-          <span>obsidian-terminal-swart.vercel.app</span>
+          <span>obsidian-terminal-theta.vercel.app</span>
           <span style={{ color: '#00e676' }}>FREE · ZERO-AUTH MCP · LIVE SIP FEED</span>
         </div>
       </div>

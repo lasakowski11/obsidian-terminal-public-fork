@@ -1,4 +1,4 @@
-import { SITE_URL } from './site';
+import { UPSTREAM_DATA_URL } from './site';
 
 export const UPSTREAM_HOP_HEADER = 'x-obsidian-upstream-hop';
 
@@ -25,7 +25,7 @@ export function resolveUpstreamProxyUrl(request?: Request): string | null {
     return null;
   }
 
-  const base = (configured || SITE_URL).replace(/\/+$/, '');
+  const base = (configured || UPSTREAM_DATA_URL).replace(/\/+$/, '');
   if (!/^https?:\/\//i.test(base)) return null;
 
   // Never proxy to ourselves
