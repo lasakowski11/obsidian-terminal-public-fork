@@ -362,30 +362,22 @@ export function ObsidianChart({
     );
     rsiSeries.setData(toLineData(chartData.rsi));
 
-    // Bright RSI 30 trigger line + 28/32 touch band guides + 70 overbought reference
+    // Bright RSI 40 trigger line + subtle 30 deep-oversold guide + 70 overbought reference
     rsiSeries.createPriceLine({
-      price: 30,
+      price: 40,
       color: '#00d4ff',
       lineWidth: 2,
       lineStyle: LineStyle.Solid,
       axisLabelVisible: true,
+      title: '40',
+    });
+    rsiSeries.createPriceLine({
+      price: 30,
+      color: 'rgba(255, 92, 119, 0.5)',
+      lineWidth: 1,
+      lineStyle: LineStyle.Dotted,
+      axisLabelVisible: true,
       title: '30',
-    });
-    rsiSeries.createPriceLine({
-      price: 32,
-      color: 'rgba(255, 179, 0, 0.32)',
-      lineWidth: 1,
-      lineStyle: LineStyle.Dotted,
-      axisLabelVisible: false,
-      title: '',
-    });
-    rsiSeries.createPriceLine({
-      price: 28,
-      color: 'rgba(255, 179, 0, 0.32)',
-      lineWidth: 1,
-      lineStyle: LineStyle.Dotted,
-      axisLabelVisible: false,
-      title: '',
     });
     rsiSeries.createPriceLine({
       price: 70,
@@ -460,10 +452,10 @@ export function ObsidianChart({
 
   const latestRsi = chartData?.latestRsi ?? null;
   const rsiBadgeClass =
-    latestRsi !== null && latestRsi >= 28 && latestRsi <= 32
-      ? 'border-[#00d4ff]/60 bg-[#00d4ff]/15 text-[#00d4ff]'
-      : latestRsi !== null && latestRsi < 28
-        ? 'border-[#ff3b5c]/60 bg-[#ff3b5c]/15 text-[#ff5c77]'
+    latestRsi !== null && latestRsi <= 30
+      ? 'border-[#ff3b5c]/60 bg-[#ff3b5c]/15 text-[#ff5c77]'
+      : latestRsi !== null && latestRsi <= 40
+        ? 'border-[#00d4ff]/60 bg-[#00d4ff]/15 text-[#00d4ff]'
         : 'border-[#252e40] bg-[#0e121b] text-[#cfd8e6]';
 
   return (

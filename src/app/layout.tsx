@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: `${SITE_NAME} — 30-Day 2-Hour Wilder RSI(14) Stock Scanner`,
   description:
-    'Live US equities scanner tracking 520 liquid $30–$200 stocks touching or crossing the 30 oversold line on 14-period Wilder RSI(14) using 30-day 2-hour consolidated SIP charts, earnings guardrails, SEC Form 4 insiders, and public MCP/API feeds.',
+    'Live US equities scanner tracking 520 liquid $30–$200 stocks at 40 and below on 14-period Wilder RSI(14) using 30-day 2-hour consolidated SIP charts, earnings guardrails, SEC Form 4 insiders, and public MCP/API feeds.',
   keywords: [
     'Obsidian Terminal',
     'RSI-30 stock scanner',

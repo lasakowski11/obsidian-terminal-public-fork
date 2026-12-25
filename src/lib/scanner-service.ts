@@ -289,8 +289,7 @@ async function runTwoStageLiveScan(params: {
       isOnDeck:
         lastBar.close >= 30 &&
         lastBar.close <= 200 &&
-        latestRsi >= 22 &&
-        latestRsi <= 38,
+        latestRsi <= 45,
       avgVolume: computeAvgDailyVolume(bars),
       lastBarVolume: Math.round(lastBar.volume),
       lastBarTime: lastBar.time,
@@ -304,7 +303,7 @@ async function runTwoStageLiveScan(params: {
     });
   }
 
-  rows.sort((a, b) => Math.abs(a.distanceTo30) - Math.abs(b.distanceTo30));
+  rows.sort((a, b) => a.rsi - b.rsi);
 
   const onDeckSymbols = rows
     .filter((r) => r.isOnDeck)
@@ -370,8 +369,21 @@ export async function getCachedScan(options: {
       Boolean(options.forceRefresh)
     );
     if (proxied.data && Array.isArray(proxied.data.rows) && proxied.data.rows.length > 0) {
+      const reclassifiedRows = proxied.data.rows
+        .map((row) => ({
+          ...row,
+          signal: classifyRsiSignal(row.rsi, row.prevRsi),
+          isOnDeck: row.price >= 30 && row.price <= 200 && row.rsi <= 45,
+        }))
+        .sort((a, b) => a.rsi - b.rsi);
+      const onDeckSymbols = reclassifiedRows
+        .filter((r) => r.isOnDeck)
+        .slice(0, 50)
+        .map((r) => r.symbol);
       return {
         ...proxied.data,
+        rows: reclassifiedRows,
+        onDeckSymbols,
         cacheAgeSec: Math.max(0, Math.round((Date.now() - proxied.cachedAt) / 1000)),
       };
     }

@@ -27,11 +27,11 @@ interface FilterBarProps {
 }
 
 const RSI_MODES: Array<{ id: RsiFilterMode; label: string; short: string }> = [
-  { id: 'oversold_radar', label: 'Closest to 30', short: 'Closest 30' },
-  { id: 'touching', label: 'Touching 30 (28–32)', short: 'Touch 30' },
-  { id: 'crossed_below', label: 'Crossed ↓30', short: 'Cross ↓30' },
-  { id: 'crossed_above', label: 'Crossed ↑30', short: 'Cross ↑30' },
-  { id: 'all_on_deck', label: 'Near 30 (< 38)', short: '< 38' },
+  { id: 'touching', label: 'RSI ≤ 40', short: '≤ 40' },
+  { id: 'oversold_radar', label: 'All Scanned', short: 'All' },
+  { id: 'crossed_below', label: 'Crossed ↓40', short: 'Cross ↓40' },
+  { id: 'crossed_above', label: 'Crossed ↑40', short: 'Cross ↑40' },
+  { id: 'all_on_deck', label: 'Near 40 (≤ 45)', short: '≤ 45' },
 ];
 
 const VOL_OPTIONS = [
@@ -113,7 +113,7 @@ export function FilterBar({
           />
         </div>
 
-        {/* RSI Mode Segmented Control — defaults to Closest to 30 */}
+        {/* RSI Mode Segmented Control — defaults to RSI <= 40 */}
         <div
           role="group"
           aria-label="RSI filter mode"
@@ -139,16 +139,16 @@ export function FilterBar({
           })}
         </div>
 
-        {/* Custom Touch Band Inputs when Touching 30 mode is active */}
+        {/* Custom RSI Band Inputs when RSI <= 40 mode is active */}
         {filters.rsiMode === 'touching' ? (
           <div className="flex items-center gap-1 rounded border border-[#1f2634] bg-[#06080c] px-2 py-1">
             <span className="font-mono text-[10px] uppercase tracking-wider text-[#7a869a]">
-              Band
+              RSI
             </span>
             <input
               type="number"
-              min={5}
-              max={60}
+              min={0}
+              max={95}
               step={1}
               aria-label="RSI minimum"
               value={filters.rsiMin}
@@ -160,13 +160,13 @@ export function FilterBar({
             <span className="text-[#4a5568]">–</span>
             <input
               type="number"
-              min={5}
-              max={95}
+              min={1}
+              max={100}
               step={1}
               aria-label="RSI maximum"
               value={filters.rsiMax}
               onChange={(e) =>
-                onChange({ rsiMax: Math.max(1, Math.min(100, Number(e.target.value) || 32)) })
+                onChange({ rsiMax: Math.max(1, Math.min(100, Number(e.target.value) || 40)) })
               }
               className="w-9 bg-transparent text-center font-mono text-xs text-[#00d4ff] outline-none tabular-nums"
             />

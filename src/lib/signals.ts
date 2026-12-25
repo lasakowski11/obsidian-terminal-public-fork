@@ -125,11 +125,11 @@ function buildAlertFromRow(
 
   let actionHint = '';
   if (category === 'crossed_above_30') {
-    actionHint = `Confirmed oversold reversal: 2H Wilder RSI(14) crossed UP above 30 (${row.prevRsi.toFixed(1)} → ${row.rsi.toFixed(1)}) at $${row.price.toFixed(2)}.${insNote}${erNote}`;
+    actionHint = `Confirmed oversold reversal: 2H Wilder RSI(14) crossed UP above 40 (${row.prevRsi.toFixed(1)} → ${row.rsi.toFixed(1)}) at $${row.price.toFixed(2)}.${insNote}${erNote}`;
   } else if (category === 'crossed_below_30') {
-    actionHint = `Fresh oversold breakdown: 2H Wilder RSI(14) crossed DOWN below 30 (${row.prevRsi.toFixed(1)} → ${row.rsi.toFixed(1)}) at $${row.price.toFixed(2)}. Watch for stabilization before entry.${insNote}${erNote}`;
+    actionHint = `Fresh oversold breakdown: 2H Wilder RSI(14) crossed DOWN to/below 40 (${row.prevRsi.toFixed(1)} → ${row.rsi.toFixed(1)}) at $${row.price.toFixed(2)}. Watch for stabilization before entry.${insNote}${erNote}`;
   } else if (category === 'touching_30') {
-    actionHint = `In RSI-30 touch zone (RSI ${row.rsi.toFixed(2)}, prev ${row.prevRsi.toFixed(2)}) at $${row.price.toFixed(2)}.${insNote}${erNote}`;
+    actionHint = `At or below RSI 40 (RSI ${row.rsi.toFixed(2)}, prev ${row.prevRsi.toFixed(2)}) at $${row.price.toFixed(2)}.${insNote}${erNote}`;
   } else {
     actionHint = `Oversold watch (RSI ${row.rsi.toFixed(2)}) with heavy 6M open-market insider accumulation (${insiderBuys}B/${insiderSells}S, ${formatCompactUsd(insiderNetUsd ?? 0)}).${erNote}`;
   }
@@ -192,18 +192,18 @@ export function buildSignalsPayload(
     } else if (row.signal === 'crossed_below') {
       alerts.push(buildAlertFromRow(row, 'crossed_below_30', 'high'));
       alertedSymbols.add(row.symbol);
-    } else if (row.signal === 'touching') {
-      alerts.push(buildAlertFromRow(row, 'touching_30', 'medium'));
+    } else if (row.signal === 'touching' || row.rsi <= 40) {
+      alerts.push(buildAlertFromRow(row, 'touching_30', row.rsi <= 30 ? 'high' : 'medium'));
       alertedSymbols.add(row.symbol);
     }
   }
 
-  // Also flag near-30 equities (RSI < 40) with significant net insider buying (>= $500k)
+  // Also flag near-40 equities (RSI <= 45) with significant net insider buying (>= $500k)
   for (const row of matching) {
     if (alertedSymbols.has(row.symbol)) continue;
     const ins = row.insiderSummary;
     if (
-      row.rsi < 40 &&
+      row.rsi <= 45 &&
       ins?.status === 'ready' &&
       ins.buysCount > 0 &&
       ins.netValue >= 500_000
@@ -217,13 +217,13 @@ export function buildSignalsPayload(
   alerts.sort(
     (a, b) =>
       priorityOrder[a.priority] - priorityOrder[b.priority] ||
-      Math.abs(a.rsi - 30) - Math.abs(b.rsi - 30)
+      a.rsi - b.rsi
   );
 
   const crossedAbove30 = matching.filter((r) => r.signal === 'crossed_above').length;
   const crossedBelow30 = matching.filter((r) => r.signal === 'crossed_below').length;
-  const touching30 = matching.filter((r) => r.signal === 'touching').length;
-  const near30OnDeck = matching.filter((r) => r.rsi >= 22 && r.rsi <= 38).length;
+  const touching30 = matching.filter((r) => r.rsi <= 40).length;
+  const near30OnDeck = matching.filter((r) => r.rsi <= 45).length;
 
   const isLiveSession =
     scan.marketStatus.isOpen ||
@@ -252,8 +252,8 @@ export function buildSignalsPayload(
 
   const summary =
     alerts.length > 0
-      ? `${alerts.length} actionable RSI-30 alert${alerts.length === 1 ? '' : 's'} across ${scan.scannedCount} US equities ($${minP}–$${maxP}): ${topHeadlineList}.`
-      : `No stocks strictly touching or crossing RSI 30 right now across ${scan.scannedCount} scanned US equities ($${minP}–$${maxP}). Closest on-deck targets: ${matching
+      ? `${alerts.length} actionable RSI ≤ 40 alert${alerts.length === 1 ? '' : 's'} across ${scan.scannedCount} US equities ($${minP}–$${maxP}): ${topHeadlineList}.`
+      : `No stocks at RSI 40 or below right now across ${scan.scannedCount} scanned US equities ($${minP}–$${maxP}). Closest on-deck targets: ${matching
           .slice(0, 4)
           .map((r) => `${r.symbol} ($${r.price.toFixed(2)}, RSI ${r.rsi.toFixed(2)})`)
           .join(', ')}.`;
@@ -262,7 +262,7 @@ export function buildSignalsPayload(
     site: SITE_NAME,
     url: `${SITE_URL}/`,
     indicatorDefinition:
-      '14-period Wilder smoothed RSI(14) computed on 30-day 2-hour consolidated SIP candlesticks (NYSE Regular Trading Hours 9:30–16:00 ET by default), scanning for liquid US equities touching or crossing the 30 oversold line.',
+      '14-period Wilder smoothed RSI(14) computed on 30-day 2-hour consolidated SIP candlesticks (NYSE Regular Trading Hours 9:30–16:00 ET by default), scanning for liquid US equities at or below RSI 40.',
     generatedAt: scan.cachedAt,
     cacheAgeSec: scan.cacheAgeSec,
     sessionMode: scan.sessionMode,

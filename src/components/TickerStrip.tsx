@@ -82,7 +82,7 @@ export function TickerStrip({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `obsidian-rsi30-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `obsidian-rsi40-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     onNotify(`Downloaded ${matchingRows.length} tickers as CSV.`);
@@ -107,7 +107,7 @@ export function TickerStrip({
           <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5">
             {matchingRows.length === 0 ? (
               <span className="font-mono text-xs text-[#647084]">
-                No tickers in this narrow band — switch to Closest to 30.
+                No tickers at RSI 40 or below right now — switch to All Scanned.
               </span>
             ) : (
               matchingRows.slice(0, 40).map((row) => {

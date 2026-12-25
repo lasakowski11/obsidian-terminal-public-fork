@@ -197,7 +197,7 @@ export function ResearchDrawer({
 
                 {research.erWithin7d ? (
                   <p className="mt-2 text-[11px] leading-relaxed text-[#ffd54f]">
-                    Binary catalyst within 7 days. Technical RSI-30 mean-reversion entries carry elevated gap risk prior to earnings.
+                    Binary catalyst within 7 days. Technical RSI ≤ 40 mean-reversion entries carry elevated gap risk prior to earnings.
                   </p>
                 ) : null}
               </div>

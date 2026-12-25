@@ -67,6 +67,7 @@ function RsiSparkline({ values }: { values: number[] }) {
   const maxVal = 75;
   const clamp = (v: number) => Math.max(minVal, Math.min(maxVal, v));
   const yOf = (v: number) => h - ((clamp(v) - minVal) / (maxVal - minVal)) * h;
+  const y40 = yOf(40);
   const y30 = yOf(30);
 
   const pts = values
@@ -78,10 +79,10 @@ function RsiSparkline({ values }: { values: number[] }) {
 
   const last = values[values.length - 1];
   const stroke =
-    last <= 32 && last >= 28
-      ? '#00d4ff'
-      : last < 28
-        ? '#ff3b5c'
+    last <= 30
+      ? '#ff3b5c'
+      : last <= 40
+        ? '#00d4ff'
         : '#8ca0ba';
 
   return (
@@ -94,12 +95,22 @@ function RsiSparkline({ values }: { values: number[] }) {
     >
       <line
         x1={0}
+        y1={y40}
+        x2={w}
+        y2={y40}
+        stroke="#00d4ff"
+        strokeOpacity={0.45}
+        strokeWidth={0.8}
+        strokeDasharray="2,2"
+      />
+      <line
+        x1={0}
         y1={y30}
         x2={w}
         y2={y30}
-        stroke="#00d4ff"
-        strokeOpacity={0.35}
-        strokeWidth={0.8}
+        stroke="#ff5c77"
+        strokeOpacity={0.28}
+        strokeWidth={0.7}
         strokeDasharray="2,2"
       />
       <polyline
@@ -126,28 +137,35 @@ function SignalBadge({
   if (row.signal === 'crossed_above') {
     return (
       <span className="inline-flex whitespace-nowrap items-center rounded border border-[#00e676]/40 bg-[#00e676]/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#00e676]">
-        CROSS ↑30
+        CROSS ↑40
       </span>
     );
   }
   if (row.signal === 'crossed_below') {
     return (
       <span className="inline-flex whitespace-nowrap items-center rounded border border-[#ff3b5c]/45 bg-[#ff3b5c]/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#ff5c77]">
-        CROSS ↓30
+        CROSS ↓40
       </span>
     );
   }
   if (row.rsi >= touchMin && row.rsi <= touchMax) {
+    if (row.rsi <= 30) {
+      return (
+        <span className="inline-flex whitespace-nowrap items-center rounded border border-[#ff3b5c]/45 bg-[#ff3b5c]/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#ff5c77]">
+          DEEP ≤30
+        </span>
+      );
+    }
     return (
       <span className="inline-flex whitespace-nowrap items-center rounded border border-[#00d4ff]/45 bg-[#00d4ff]/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#00d4ff]">
-        TOUCH 30
+        RSI ≤{touchMax}
       </span>
     );
   }
   if (row.isOnDeck) {
     return (
       <span className="inline-flex whitespace-nowrap items-center rounded border border-[#2a3448] bg-[#121722] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#9aa7bd]">
-        NEAR 30
+        NEAR 40
       </span>
     );
   }
@@ -206,8 +224,9 @@ export function ScannerTable({
           return (a.avgVolume - b.avgVolume) * dir;
         case 'distanceTo30':
         default: {
-          // Pin exact RSI-30 touches/crosses at the very top, then rank closest to 30 / lowest RSI
+          // Pin RSI <= 40 targets and 40-crosses at top, ranked lowest RSI first
           const rankOf = (r: ScanRow) =>
+            r.rsi <= 40 ||
             r.signal === 'touching' ||
             r.signal === 'crossed_below' ||
             r.signal === 'crossed_above'
@@ -215,7 +234,7 @@ export function ScannerTable({
               : 1;
           const rDiff = rankOf(a) - rankOf(b);
           if (rDiff !== 0) return rDiff;
-          return (Math.abs(a.distanceTo30) - Math.abs(b.distanceTo30)) * dir;
+          return (a.rsi - b.rsi) * dir;
         }
       }
     });
@@ -245,7 +264,7 @@ export function ScannerTable({
             Showing <strong className="text-[#00d4ff] tabular-nums">{rows.length}</strong>
           </span>
           <span className="hidden text-[#8e9ab0] sm:inline">
-            Near 30 (22–38):{' '}
+            RSI ≤ 40:{' '}
             <strong className="text-[#d6dfec] tabular-nums">{totalNear30}</strong>
           </span>
           {totalEarningsFlagged > 0 ? (
@@ -281,10 +300,10 @@ export function ScannerTable({
         ) : sortedRows.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
             <p className="font-mono text-sm text-[#b3bece]">
-              No stocks currently in this narrow RSI band
+              No stocks currently match this RSI band
             </p>
             <p className="max-w-sm text-xs text-[#6d798f]">
-              Switch to <strong className="text-[#00d4ff]">Closest to 30</strong> to view the most oversold equities right now.
+              Switch to <strong className="text-[#00d4ff]">All Scanned</strong> to view the most oversold equities right now.
             </p>
             {onShowClosest30 ? (
               <button
@@ -292,7 +311,7 @@ export function ScannerTable({
                 onClick={onShowClosest30}
                 className="mt-1 rounded border border-[#00d4ff]/50 bg-[#00d4ff]/12 px-3 py-1.5 font-mono text-xs font-semibold text-[#00d4ff] transition hover:bg-[#00d4ff]/20"
               >
-                Show Closest to 30
+                Show All Scanned
               </button>
             ) : null}
           </div>
@@ -378,10 +397,10 @@ export function ScannerTable({
                       : 'text-[#8e9ab0]';
 
                 const rsiTextColor =
-                  row.rsi <= 30.5 && row.rsi >= 27.5
-                    ? 'text-[#00d4ff]'
-                    : row.rsi < 27.5
-                      ? 'text-[#ff5c77]'
+                  row.rsi <= 30
+                    ? 'text-[#ff5c77]'
+                    : row.rsi <= 40
+                      ? 'text-[#00d4ff]'
                       : 'text-[#dce4f0]';
 
                 return (

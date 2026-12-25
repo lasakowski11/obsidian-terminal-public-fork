@@ -209,18 +209,18 @@ export function computeSessionVwap(bars: Bar[]): IndicatorPoint[] {
 }
 
 /**
- * Classifies Wilder's RSI(14) signal relative to the 30 line.
+ * Classifies Wilder's RSI(14) signal relative to the 40 threshold (at 40 and below).
  */
 export function classifyRsiSignal(
   rsi: number,
   prevRsi: number,
-  touchMin = 28,
-  touchMax = 32
+  touchMin = 0,
+  touchMax = 40
 ): SignalType {
-  if (prevRsi >= 30 && rsi < 30) return 'crossed_below';
-  if (prevRsi <= 30 && rsi > 30) return 'crossed_above';
+  if (prevRsi > 40 && rsi <= 40) return 'crossed_below';
+  if (prevRsi <= 40 && rsi > 40) return 'crossed_above';
   if (rsi >= touchMin && rsi <= touchMax) return 'touching';
-  if (rsi >= 22 && rsi <= 38) return 'on_deck';
+  if (rsi > touchMax && rsi <= 45) return 'on_deck';
   return 'neutral';
 }
 

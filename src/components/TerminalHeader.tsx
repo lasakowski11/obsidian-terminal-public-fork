@@ -137,7 +137,7 @@ export function TerminalHeader({
           <button
             type="button"
             onClick={onToggleAudio}
-            title={audioEnabled ? 'Mute RSI-30 alert sound' : 'Play chime when a stock hits RSI 30'}
+            title={audioEnabled ? 'Mute RSI ≤ 40 alert sound' : 'Play chime when a stock hits RSI 40 or below'}
             className={`inline-flex items-center justify-center rounded border p-1.5 transition ${
               audioEnabled
                 ? 'border-[#00e676]/50 bg-[#00e676]/12 text-[#00e676]'
@@ -154,7 +154,7 @@ export function TerminalHeader({
             title={
               notificationsEnabled
                 ? 'Disable desktop notifications'
-                : 'Enable desktop alerts when a stock hits RSI 30'
+                : 'Enable desktop alerts when a stock hits RSI 40 or below'
             }
             className={`inline-flex items-center justify-center rounded border p-1.5 transition ${
               notificationsEnabled

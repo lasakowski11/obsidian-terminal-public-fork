@@ -54,6 +54,7 @@ const loadInitialServerData = cache(
 
     const activeSymbol =
       requestedSym ||
+      initialScan?.rows.find((r) => r.price >= 30 && r.price <= 200 && r.rsi <= 40)?.symbol ||
       initialScan?.rows.find((r) => r.price >= 30 && r.price <= 200)?.symbol ||
       initialScan?.rows[0]?.symbol ||
       '';
@@ -131,7 +132,7 @@ export async function generateMetadata({
     );
 
   const topTargets = (initialScan?.rows ?? [])
-    .filter((r) => r.price >= 30 && r.price <= 200)
+    .filter((r) => r.price >= 30 && r.price <= 200 && r.rsi <= 40)
     .slice(0, 5)
     .map((r) => `${r.symbol} ($${r.price.toFixed(2)}, RSI ${r.rsi.toFixed(2)})`)
     .join(', ');
@@ -166,8 +167,8 @@ export async function generateMetadata({
 
   const title = `${SITE_NAME} — 30-Day 2-Hour Wilder RSI(14) Stock Scanner`;
   const description = topTargets
-    ? `Live US equities scanner tracking 520 liquid $30–$200 stocks near the 30 oversold line on 14-period Wilder RSI(14) (30D 2H chart). Closest right now: ${topTargets}. Public MCP & JSON API available.`
-    : 'Live US equities scanner tracking liquid $30–$200 stocks near the 30 oversold line on 14-period Wilder RSI(14) using a 30-day 2-hour chart.';
+    ? `Live US equities scanner tracking 520 liquid $30–$200 stocks at or below 40 on 14-period Wilder RSI(14) (30D 2H chart). Matching right now: ${topTargets}. Public MCP & JSON API available.`
+    : 'Live US equities scanner tracking liquid $30–$200 stocks at or below 40 on 14-period Wilder RSI(14) using a 30-day 2-hour chart.';
 
   return {
     title,

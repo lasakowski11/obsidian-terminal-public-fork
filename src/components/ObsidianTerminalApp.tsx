@@ -70,9 +70,9 @@ export interface InitialChartSummary {
 const DEFAULT_FILTERS: FilterState = {
   priceMin: 30,
   priceMax: 200,
-  rsiMode: 'oversold_radar',
-  rsiMin: 28,
-  rsiMax: 32,
+  rsiMode: 'touching',
+  rsiMin: 0,
+  rsiMax: 40,
   minVolume: 0,
   sessionMode: 'rth',
   hideEarningsRisk: false,
@@ -487,17 +487,13 @@ export function ObsidianTerminalApp({
         case 'oversold_radar':
           return true;
         case 'touching':
-          return (
-            (row.rsi >= rLow && row.rsi <= rHigh) ||
-            row.signal === 'crossed_below' ||
-            row.signal === 'crossed_above'
-          );
+          return row.rsi >= rLow && row.rsi <= rHigh;
         case 'crossed_below':
           return row.signal === 'crossed_below';
         case 'crossed_above':
           return row.signal === 'crossed_above';
         case 'all_on_deck':
-          return row.rsi < 38;
+          return row.rsi <= 45;
         default:
           return true;
       }
@@ -519,14 +515,13 @@ export function ObsidianTerminalApp({
     };
   }, [activeRows, filters, targetSymbols.length]);
 
-  const totalNear30 = useMemo(
+  const totalAtOrBelow40 = useMemo(
     () =>
       activeRows.filter(
         (r) =>
           r.price >= filters.priceMin &&
           r.price <= filters.priceMax &&
-          r.rsi >= 22 &&
-          r.rsi <= 38
+          r.rsi <= 40
       ).length,
     [activeRows, filters.priceMin, filters.priceMax]
   );
@@ -552,29 +547,30 @@ export function ObsidianTerminalApp({
     }
     const inPrice = activeRows
       .filter((r) => r.price >= filters.priceMin && r.price <= filters.priceMax)
-      .sort((a, b) => Math.abs(a.distanceTo30) - Math.abs(b.distanceTo30));
+      .sort((a, b) => a.rsi - b.rsi);
     setSelectedSymbol(inPrice[0]?.symbol ?? activeRows[0].symbol);
   }, [selectedSymbol, activeRows, matchingRows, filters.priceMin, filters.priceMax]);
 
-  // Alert detector for newly entering RSI-30 hits
+  // Alert detector for newly entering RSI <= 40 hits
   useEffect(() => {
     if (!scanData) return;
-    const rsi30Hits = activeRows.filter(
+    const rsiHits = activeRows.filter(
       (r) =>
         r.price >= filters.priceMin &&
         r.price <= filters.priceMax &&
-        (r.signal === 'touching' ||
+        (r.rsi <= 40 ||
+          r.signal === 'touching' ||
           r.signal === 'crossed_below' ||
           r.signal === 'crossed_above')
     );
-    const currentSet = new Set(rsi30Hits.map((r) => r.symbol));
+    const currentSet = new Set(rsiHits.map((r) => r.symbol));
     if (!hasSeededAlertsRef.current) {
       seenMatchesRef.current = currentSet;
       hasSeededAlertsRef.current = true;
       return;
     }
 
-    const newlyEntered = rsi30Hits.filter(
+    const newlyEntered = rsiHits.filter(
       (r) => !seenMatchesRef.current.has(r.symbol)
     );
     seenMatchesRef.current = currentSet;
@@ -585,14 +581,14 @@ export function ObsidianTerminalApp({
       if (notificationsEnabled) {
         const label =
           top.signal === 'crossed_above'
-            ? 'Crossed Above RSI 30'
+            ? 'Crossed Above RSI 40'
             : top.signal === 'crossed_below'
-              ? 'Crossed Below RSI 30'
-              : 'Touching RSI 30';
+              ? 'Crossed Below RSI 40'
+              : 'At or Below RSI 40';
         sendDesktopAlert(top.symbol, top.price, top.rsi, label);
       }
       notify(
-        `RSI-30 Alert: ${top.symbol} ($${top.price.toFixed(2)}, RSI ${top.rsi.toFixed(2)})`
+        `RSI ≤ 40 Alert: ${top.symbol} ($${top.price.toFixed(2)}, RSI ${top.rsi.toFixed(2)})`
       );
     }
   }, [activeRows, scanData, filters.priceMin, filters.priceMax, audioEnabled, notificationsEnabled, notify]);
@@ -715,13 +711,13 @@ export function ObsidianTerminalApp({
   const handleToggleNotifications = async () => {
     if (notificationsEnabled) {
       setNotificationsEnabled(false);
-      notify('Desktop RSI-30 alerts turned off.');
+      notify('Desktop RSI ≤ 40 alerts turned off.');
       return;
     }
     const perm = await requestNotificationPermission();
     if (perm === 'granted') {
       setNotificationsEnabled(true);
-      notify('Desktop alerts enabled for RSI-30 hits.');
+      notify('Desktop alerts enabled for RSI ≤ 40 hits.');
     } else if (perm === 'unsupported') {
       notify('Desktop notifications are not supported in this browser.');
     } else {
@@ -734,7 +730,7 @@ export function ObsidianTerminalApp({
     setAudioEnabled(next);
     if (next) {
       playAlertChime();
-      notify('Sound chime enabled for RSI-30 hits.');
+      notify('Sound chime enabled for RSI ≤ 40 hits.');
     } else {
       notify('Sound chime muted.');
     }
@@ -794,7 +790,7 @@ export function ObsidianTerminalApp({
           setActivePresetId(WATCHLIST_PRESETS[0].id);
           setCustomSymbols([]);
           setFilters(DEFAULT_FILTERS);
-          notify('Reset to All US Equities ($30–$200 · Closest to 30).');
+          notify('Reset to All US Equities ($30–$200 · RSI ≤ 40).');
         }}
       />
 
@@ -819,7 +815,7 @@ export function ObsidianTerminalApp({
         <div className="lg:col-span-5 xl:col-span-5 lg:h-[calc(100vh-235px)] lg:min-h-[560px]">
           <ScannerTable
             rows={matchingRows}
-            totalNear30={totalNear30}
+            totalNear30={totalAtOrBelow40}
             totalEarningsFlagged={totalEarningsFlagged}
             hiddenByPriceCount={hiddenByPriceCount}
             touchMin={Math.min(filters.rsiMin, filters.rsiMax)}
